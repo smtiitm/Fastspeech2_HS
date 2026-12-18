@@ -22,8 +22,12 @@ SAMPLING_RATE = 22050
 
 def load_hifigan_vocoder(language, gender, device):
     # Load HiFi-GAN vocoder configuration file and generator model for the specified language and gender
-    vocoder_config = f"vocoder/{gender}/{language}/config.json"
-    vocoder_generator = f"vocoder/{gender}/{language}/generator"
+    vocoder_dir = f"vocoder/{gender}/{language}"
+    if not os.path.isdir(vocoder_dir):
+        # main-branch (22 kHz) models: same vocoder as inference.py
+        vocoder_dir = f"vocoder/{gender}/aryan/hifigan"
+    vocoder_config = f"{vocoder_dir}/config.json"
+    vocoder_generator = f"{vocoder_dir}/generator"
     # Read the contents of the vocoder configuration file
     with open(vocoder_config, 'r') as f:
         data = f.read()
@@ -190,7 +194,7 @@ if __name__ == "__main__":
                     silence_audio = np.zeros(silence_samples, dtype=np.int16)
                     futures.append(silence_audio)
                 else:
-                    preprocessed_text, _ = preprocessor.preprocess(chunk_text, args.language, args.gender, phone_dictionary)
+                    preprocessed_text, _ = preprocessor.preprocess(chunk_text, args.language, args.gender)
                     preprocessed_text = " ".join(preprocessed_text)
                     future = executor.submit(
                         text_synthesis, args.language, args.gender, preprocessed_text,
